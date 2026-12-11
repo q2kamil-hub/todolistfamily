@@ -24,6 +24,28 @@ export function render(root) {
         Fitur ini memerlukan layanan backend tambahan.
       </p>
     </section>
+    ${user.role === 'admin' ? `
+      <section class="card">
+        <h2>Administrasi</h2>
+        <p class="muted">Kelola akun anggota keluarga dan reset PIN.</p>
+        <a class="button-link" href="#/users">Kelola anggota</a>
+      </section>
+      <section class="card">
+        <h2>Ekspor data</h2>
+        <p class="muted">
+          File ekspor berisi data keluarga, termasuk hash PIN dan sesi. Simpan
+          file secara pribadi dan jangan bagikan ke publik.
+        </p>
+        <button type="button" class="js-export" data-export="json">Unduh JSON lengkap</button>
+        <div class="action-row">
+          ${['Users', 'Sessions', 'Tasks', 'TaskTemplates', 'NotificationPrefs'].map((sheet) => `
+            <button type="button" class="secondary js-export" data-export="csv" data-sheet="${sheet}">
+              CSV ${sheet}
+            </button>
+          `).join('')}
+        </div>
+      </section>
+    ` : ''}
     <section class="card">
       <h2>Sesi</h2>
       <p class="muted">
@@ -35,20 +57,73 @@ export function render(root) {
     </section>
   `;
 
-  document.getElementById('btn-logout').addEventListener('click', async () => {
+  root.querySelector('#btn-logout').addEventListener('click', async () => {
     if (!(await confirmDialog('Sesi di perangkat ini akan dicabut.', {
       title: 'Logout dari perangkat ini?', confirmLabel: 'Logout',
     }))) return;
     await doLogout('logout', 'Anda telah logout.');
   });
 
-  document.getElementById('btn-logout-all').addEventListener('click', async () => {
+  root.querySelector('#btn-logout-all').addEventListener('click', async () => {
     if (!(await confirmDialog('Semua perangkat yang sedang masuk akan diminta login kembali.', {
       title: 'Logout semua perangkat?', confirmLabel: 'Cabut semua sesi', danger: true,
     }))) return;
     await doLogout('logoutAllDevices', 'Semua sesi telah dicabut.');
   });
 
+  root.querySelectorAll('.js-export').forEach((button) => {
+    button.addEventListener('click', () => exportData(button));
+  });
+}
+
+async function exportData(button) {
+  const exportType = button.dataset.export;
+  const sheetName = button.dataset.sheet;
+  button.disabled = true;
+  try {
+    const res = await gasRequest({ action: 'exportData' });
+    if (!res.ok) {
+      toast(res.error === 'forbidden' ? 'Hanya admin yang dapat mengekspor data.' : 'Ekspor data gagal.', 'error');
+      return;
+    }
+
+    const data = res.data;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    if (exportType === 'json') {
+      downloadFile(`todolistfamily-${timestamp}.json`, JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+      return;
+    }
+
+    const sheet = data && data.sheets && data.sheets[sheetName];
+    if (!sheet) {
+      toast(`Data sheet ${sheetName} tidak tersedia.`, 'error');
+      return;
+    }
+    const rows = [sheet.headers].concat(sheet.rows || []);
+    const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+    downloadFile(`todolistfamily-${sheetName}-${timestamp}.csv`, `\uFEFF${csv}`, 'text/csv;charset=utf-8');
+  } catch (err) {
+    toast(networkErrorMessage(err, 'Tidak dapat menghubungi server.'), 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+export function csvCell(value) {
+  const text = value === null || value === undefined ? '' : String(value);
+  const safeText = /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
+}
+
+function downloadFile(filename, contents, type) {
+  const url = URL.createObjectURL(new Blob([contents], { type: type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function doLogout(action, successMessage) {

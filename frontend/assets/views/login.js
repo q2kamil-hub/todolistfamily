@@ -61,8 +61,15 @@ async function loadUsers(select, submit) {
     select.disabled = false;
     submit.disabled = false;
   } catch (err) {
-    select.innerHTML = '<option value="">Gagal memuat anggota</option>';
-    toast('Gagal memuat daftar anggota. Periksa koneksi.', 'error');
+    const spreadsheetNotConfigured = err && err.message === 'spreadsheet_not_configured';
+    select.innerHTML = `<option value="">${spreadsheetNotConfigured ? 'GAS belum dikonfigurasi' : 'Gagal memuat anggota'}</option>`;
+    toast(
+      spreadsheetNotConfigured
+        ? 'GAS belum terhubung ke spreadsheet. Periksa Script Property SPREADSHEET_ID.'
+        : 'Gagal memuat daftar anggota. Periksa koneksi.',
+      'error',
+      spreadsheetNotConfigured ? 6000 : 3200
+    );
   }
 }
 

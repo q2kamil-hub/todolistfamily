@@ -18,6 +18,7 @@ import * as loginView from './views/login.js';
 import * as changePinView from './views/change-pin.js';
 import * as dashboardView from './views/dashboard.js';
 import * as settingsView from './views/settings.js';
+import * as usersView from './views/users.js';
 import * as tasksBersamaView from './views/tasks-bersama.js';
 import * as tasksPribadiView from './views/tasks-pribadi.js';
 import * as taskFormView from './views/task-form.js';
@@ -40,6 +41,7 @@ const routes = [
   { path: '/template/new', view: taskFormView, title: 'Buat Template Rutin', nav: null, renderName: 'renderTemplate' },
   { path: '/template/:id', view: taskFormView, title: 'Edit Template Rutin', nav: null, renderName: 'renderTemplate' },
   { path: '/settings', view: settingsView, title: 'Pengaturan', nav: 'settings' },
+  { path: '/users', view: usersView, title: 'Kelola Anggota', nav: 'settings' },
 ];
 
 const LOGIN_ROUTE = routes[0];
@@ -140,6 +142,11 @@ async function routeLogic() {
 
   if (user.must_change_pin && path !== '/change-pin') {
     location.hash = '#/change-pin';
+    return;
+  }
+
+  if (path === '/users' && user.role !== 'admin') {
+    location.hash = '#/dashboard';
     return;
   }
 
