@@ -3,7 +3,7 @@
  * sw.js — Cache aset aplikasi dan gunakan shell HTML saat navigasi offline.
  * API selalu ke jaringan dan tidak pernah menyimpan atau mengulang mutasi.
  */
-const CACHE_NAME = 'tdf-v7';
+const CACHE_NAME = 'tdf-v8';
 const ASSET_URLS = [
   './',
   './index.html',

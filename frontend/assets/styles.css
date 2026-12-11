@@ -332,7 +332,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .bottom-nav {
   position: fixed;
   left: max(0px, calc((100vw - 640px) / 2));
-  right: calc(clamp(10rem, 28vw, 12rem) + env(safe-area-inset-right, 0px) + 0.5rem);
+  right: max(0px, calc((100vw - 640px) / 2));
   bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
   background: #fff;
@@ -470,11 +470,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 760px) {
-  body { padding-bottom: calc(11rem + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
   .bottom-nav {
     left: 0;
     right: 0;
-    bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    bottom: env(safe-area-inset-bottom, 0px);
     width: min(640px, calc(100vw - 1rem));
     margin: 0 auto;
     border-radius: 18px;
