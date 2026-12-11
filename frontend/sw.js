@@ -31,7 +31,9 @@ const ASSET_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSET_URLS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSET_URLS))
+      .then(() => self.skipWaiting())
   );
 });
 
